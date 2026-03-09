@@ -1,0 +1,21 @@
+{
+  "name": "自伝メーカー",
+  "short_name": "自伝メーカー",
+  "description": "あなたの人生を、偉人伝のように綴る自伝生成サービス",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#F3EFE7",
+  "theme_color": "#FF9966",
+  "icons": [
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
