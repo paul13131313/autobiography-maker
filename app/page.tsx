@@ -38,6 +38,32 @@ function buildQuestions(birthYear: number): QuestionItem[] {
   ];
 }
 
+/* 同心円SVG背景 */
+function ConcentricCircles({ className = "" }: { className?: string }) {
+  return (
+    <div className={`absolute inset-0 overflow-hidden pointer-events-none ${className}`}>
+      <svg
+        viewBox="0 0 800 800"
+        className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[120%] h-[120%]"
+        style={{ animation: "concentric-pulse 8s ease-in-out infinite" }}
+      >
+        {[100, 150, 200, 260, 330, 410, 500].map((r, i) => (
+          <circle
+            key={i}
+            cx="400"
+            cy="400"
+            r={r}
+            fill="none"
+            stroke="#000"
+            strokeWidth="0.5"
+            opacity={0.06 + i * 0.01}
+          />
+        ))}
+      </svg>
+    </div>
+  );
+}
+
 export default function Home() {
   const [phase, setPhase] = useState<Phase>("intro");
   const [name, setName] = useState("");
@@ -77,13 +103,7 @@ export default function Home() {
     const res = await fetch("/api/generate", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        name,
-        birthYear,
-        age,
-        gender,
-        answers: qaPayload,
-      }),
+      body: JSON.stringify({ name, birthYear, age, gender, answers: qaPayload }),
     });
 
     const data = await res.json();
@@ -105,141 +125,166 @@ export default function Home() {
   /* ─── Intro ─── */
   if (phase === "intro") {
     return (
-      <div className="min-h-screen flex items-center justify-center p-4" style={{ background: "#0c0b08" }}>
-        <div className="w-full max-w-lg">
-          <div className="text-center mb-12">
-            <h1
-              className="text-4xl md:text-5xl mb-3"
-              style={{ color: "#c9a84c", fontFamily: "Georgia, serif", fontStyle: "italic" }}
-            >
-              自伝メーカー
-            </h1>
-            <p className="text-sm tracking-[0.3em]" style={{ color: "#8a7a5a" }}>
-              — BIOGRAPHY MAKER —
-            </p>
-          </div>
+      <div className="min-h-screen flex relative" style={{ background: "#F3EFE7" }}>
+        <ConcentricCircles />
 
-          <div className="space-y-6">
-            <div>
-              <label className="block text-sm mb-2" style={{ color: "#8a7a5a" }}>
-                お名前 <span style={{ color: "#c9a84c" }}>*</span>
-              </label>
-              <input
-                type="text"
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                placeholder="山田 太郎"
-                className="w-full px-4 py-3 rounded-none border focus:outline-none"
+        {/* 右サイドのオレンジ縦帯 */}
+        <div
+          className="fixed right-0 top-0 h-full w-14 md:w-20 flex items-center justify-center z-10"
+          style={{ background: "#FF9966" }}
+        >
+          <span
+            className="text-lg md:text-2xl font-bold tracking-[0.3em]"
+            style={{
+              color: "#F3EFE7",
+              writingMode: "vertical-rl",
+              fontFamily: "var(--font-noto-serif-jp), 'Noto Serif JP', serif",
+            }}
+          >
+            自伝メーカー
+          </span>
+        </div>
+
+        <div className="flex-1 flex items-center justify-center p-4 pr-20 md:pr-28 relative z-1">
+          <div className="w-full max-w-lg">
+            <div className="text-center mb-12">
+              <h1
+                className="text-4xl md:text-5xl mb-3 font-bold"
                 style={{
-                  background: "#1a1812",
-                  borderColor: "#3a3520",
-                  color: "#c4a87e",
-                  fontFamily: "Georgia, serif",
+                  color: "#000",
+                  fontFamily: "var(--font-noto-serif-jp), 'Noto Serif JP', serif",
                 }}
-              />
+              >
+                自伝メーカー
+              </h1>
+              <p
+                className="text-sm tracking-[0.3em]"
+                style={{ color: "#8a8578", fontFamily: "var(--font-manrope), 'Manrope', sans-serif" }}
+              >
+                — BIOGRAPHY MAKER —
+              </p>
             </div>
 
-            <div>
-              <label className="block text-sm mb-2" style={{ color: "#8a7a5a" }}>
-                生年月日 <span style={{ color: "#c9a84c" }}>*</span>
-              </label>
-              <input
-                type="date"
-                value={birthDate}
-                onChange={(e) => setBirthDate(e.target.value)}
-                className="w-full px-4 py-3 rounded-none border focus:outline-none"
-                style={{
-                  background: "#1a1812",
-                  borderColor: "#3a3520",
-                  color: "#c4a87e",
-                  fontFamily: "Georgia, serif",
-                }}
-              />
-            </div>
+            <div className="space-y-6">
+              <div>
+                <label className="block text-sm mb-2" style={{ color: "#8a8578" }}>
+                  お名前 <span style={{ color: "#FF9966" }}>*</span>
+                </label>
+                <input
+                  type="text"
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  placeholder="山田 太郎"
+                  className="w-full px-4 py-3 rounded-none border focus:outline-none focus:border-[#FF9966]"
+                  style={{
+                    background: "#fff",
+                    borderColor: "#d5cfc3",
+                    color: "#000",
+                    fontFamily: "var(--font-noto-serif-jp), 'Noto Serif JP', serif",
+                  }}
+                />
+              </div>
 
-            <div>
-              <label className="block text-sm mb-2" style={{ color: "#8a7a5a" }}>
-                性別（任意）
-              </label>
-              <div className="flex gap-4">
-                {[
-                  { value: "male", label: "男性" },
-                  { value: "female", label: "女性" },
-                  { value: "", label: "回答しない" },
-                ].map((opt) => (
+              <div>
+                <label className="block text-sm mb-2" style={{ color: "#8a8578" }}>
+                  生年月日 <span style={{ color: "#FF9966" }}>*</span>
+                </label>
+                <input
+                  type="date"
+                  value={birthDate}
+                  onChange={(e) => setBirthDate(e.target.value)}
+                  className="w-full px-4 py-3 rounded-none border focus:outline-none focus:border-[#FF9966]"
+                  style={{
+                    background: "#fff",
+                    borderColor: "#d5cfc3",
+                    color: "#000",
+                    fontFamily: "var(--font-noto-serif-jp), 'Noto Serif JP', serif",
+                  }}
+                />
+              </div>
+
+              <div>
+                <label className="block text-sm mb-2" style={{ color: "#8a8578" }}>
+                  性別（任意）
+                </label>
+                <div className="flex gap-4">
+                  {[
+                    { value: "male", label: "男性" },
+                    { value: "female", label: "女性" },
+                    { value: "", label: "回答しない" },
+                  ].map((opt) => (
+                    <button
+                      key={opt.label}
+                      onClick={() => setGender(opt.value)}
+                      className="px-4 py-2 border text-sm transition-colors"
+                      style={{
+                        background: gender === opt.value ? "#FF9966" : "#fff",
+                        borderColor: gender === opt.value ? "#FF9966" : "#d5cfc3",
+                        color: gender === opt.value ? "#F3EFE7" : "#8a8578",
+                        fontFamily: "var(--font-manrope), 'Manrope', sans-serif",
+                      }}
+                    >
+                      {opt.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-sm mb-2" style={{ color: "#8a8578" }}>
+                  写真（任意）
+                </label>
+                <input
+                  ref={fileInputRef}
+                  type="file"
+                  accept="image/*"
+                  onChange={handlePhotoChange}
+                  className="hidden"
+                />
+                <div className="flex items-center gap-4">
                   <button
-                    key={opt.label}
-                    onClick={() => setGender(opt.value)}
-                    className="px-4 py-2 border text-sm transition-colors"
+                    onClick={() => fileInputRef.current?.click()}
+                    className="px-4 py-2 border text-sm"
                     style={{
-                      background: gender === opt.value ? "#c9a84c" : "#1a1812",
-                      borderColor: gender === opt.value ? "#c9a84c" : "#3a3520",
-                      color: gender === opt.value ? "#0c0b08" : "#8a7a5a",
-                      fontFamily: "Georgia, serif",
+                      background: "#fff",
+                      borderColor: "#d5cfc3",
+                      color: "#8a8578",
+                      fontFamily: "var(--font-manrope), 'Manrope', sans-serif",
                     }}
                   >
-                    {opt.label}
+                    写真を選択
                   </button>
-                ))}
+                  {photo && (
+                    <div
+                      className="w-16 h-20 bg-cover bg-center border"
+                      style={{
+                        backgroundImage: `url(${photo})`,
+                        borderColor: "#d5cfc3",
+                        filter: "sepia(30%)",
+                      }}
+                    />
+                  )}
+                </div>
               </div>
+
+              <button
+                disabled={!canStart}
+                onClick={() => setPhase("questions")}
+                className="w-full py-4 text-lg tracking-wider transition-all"
+                style={{
+                  background: canStart ? "#000" : "#d5cfc3",
+                  color: canStart ? "#F3EFE7" : "#8a8578",
+                  fontFamily: "var(--font-noto-serif-jp), 'Noto Serif JP', serif",
+                  cursor: canStart ? "pointer" : "not-allowed",
+                }}
+              >
+                自伝を綴り始める
+              </button>
+
+              <p className="text-center text-xs" style={{ color: "#8a8578" }}>
+                全18問 · スキップ自由 · 所要時間 10〜15分
+              </p>
             </div>
-
-            <div>
-              <label className="block text-sm mb-2" style={{ color: "#8a7a5a" }}>
-                写真（任意）
-              </label>
-              <input
-                ref={fileInputRef}
-                type="file"
-                accept="image/*"
-                onChange={handlePhotoChange}
-                className="hidden"
-              />
-              <div className="flex items-center gap-4">
-                <button
-                  onClick={() => fileInputRef.current?.click()}
-                  className="px-4 py-2 border text-sm"
-                  style={{
-                    background: "#1a1812",
-                    borderColor: "#3a3520",
-                    color: "#8a7a5a",
-                    fontFamily: "Georgia, serif",
-                  }}
-                >
-                  写真を選択
-                </button>
-                {photo && (
-                  <div
-                    className="w-16 h-20 bg-cover bg-center border"
-                    style={{
-                      backgroundImage: `url(${photo})`,
-                      borderColor: "#3a3520",
-                      filter: "sepia(40%)",
-                    }}
-                  />
-                )}
-              </div>
-            </div>
-
-            <button
-              disabled={!canStart}
-              onClick={() => setPhase("questions")}
-              className="w-full py-4 text-lg tracking-wider transition-opacity"
-              style={{
-                background: canStart
-                  ? "linear-gradient(135deg, #c9a84c, #a08030)"
-                  : "#3a3520",
-                color: canStart ? "#0c0b08" : "#5a5040",
-                fontFamily: "Georgia, serif",
-                cursor: canStart ? "pointer" : "not-allowed",
-              }}
-            >
-              自伝を綴り始める
-            </button>
-
-            <p className="text-center text-xs" style={{ color: "#5a5040" }}>
-              全18問 · スキップ自由 · 所要時間 10〜15分
-            </p>
           </div>
         </div>
       </div>
@@ -253,29 +298,38 @@ export default function Home() {
     const isLast = currentQ === questions.length - 1;
 
     return (
-      <div className="min-h-screen flex flex-col" style={{ background: "#0c0b08" }}>
+      <div className="min-h-screen flex flex-col relative" style={{ background: "#F3EFE7" }}>
+        {/* オレンジ縦帯 */}
+        <div
+          className="fixed right-0 top-0 h-full w-14 md:w-20 z-10"
+          style={{ background: "#FF9966" }}
+        />
+
         {/* Progress bar */}
-        <div className="w-full h-1" style={{ background: "#1a1812" }}>
+        <div className="w-full h-1" style={{ background: "#d5cfc3" }}>
           <div
             className="h-full transition-all duration-500"
-            style={{ width: `${progress}%`, background: "#c9a84c" }}
+            style={{ width: `${progress}%`, background: "#FF9966" }}
           />
         </div>
 
-        <div className="flex-1 flex items-center justify-center p-4">
+        <div className="flex-1 flex items-center justify-center p-4 pr-20 md:pr-28">
           <div className="w-full max-w-2xl">
             {/* Category & era */}
             <div className="mb-2 flex items-center gap-3">
-              <span className="text-xs tracking-wider" style={{ color: "#c9a84c" }}>
+              <span
+                className="text-xs tracking-wider font-bold"
+                style={{ color: "#FF9966" }}
+              >
                 {q.category}
               </span>
-              <span className="text-xs" style={{ color: "#5a5040" }}>
+              <span className="text-xs" style={{ color: "#8a8578" }}>
                 {q.era}
               </span>
             </div>
 
             {/* Question number */}
-            <p className="text-xs mb-6" style={{ color: "#5a5040" }}>
+            <p className="text-xs mb-6" style={{ color: "#8a8578" }}>
               {currentQ + 1} / {questions.length}
             </p>
 
@@ -283,15 +337,15 @@ export default function Home() {
             <div
               className="p-6 mb-8"
               style={{
-                background: "#1a1812",
-                borderLeft: "3px solid #c9a84c",
+                background: "#fff",
+                borderLeft: "4px solid #FF9966",
               }}
             >
               <p
                 className="text-lg md:text-xl leading-relaxed"
                 style={{
-                  color: "#c4a87e",
-                  fontFamily: "Georgia, serif",
+                  color: "#000",
+                  fontFamily: "var(--font-noto-serif-jp), 'Noto Serif JP', serif",
                   fontStyle: "italic",
                 }}
               >
@@ -309,12 +363,12 @@ export default function Home() {
               }}
               rows={5}
               placeholder="ここに回答を記入してください..."
-              className="w-full px-4 py-3 mb-8 border resize-none focus:outline-none"
+              className="w-full px-4 py-3 mb-8 border resize-none focus:outline-none focus:border-[#FF9966]"
               style={{
-                background: "#1a1812",
-                borderColor: "#3a3520",
-                color: "#c4a87e",
-                fontFamily: "Georgia, serif",
+                background: "#fff",
+                borderColor: "#d5cfc3",
+                color: "#000",
+                fontFamily: "var(--font-noto-serif-jp), 'Noto Serif JP', serif",
                 lineHeight: 1.8,
               }}
             />
@@ -330,7 +384,7 @@ export default function Home() {
                   }
                 }}
                 className="text-sm"
-                style={{ color: "#5a5040", fontFamily: "Georgia, serif" }}
+                style={{ color: "#8a8578", fontFamily: "var(--font-manrope), 'Manrope', sans-serif" }}
               >
                 スキップ →
               </button>
@@ -340,9 +394,9 @@ export default function Home() {
                   onClick={handleGenerate}
                   className="px-8 py-3 text-sm tracking-wider"
                   style={{
-                    background: "linear-gradient(135deg, #c9a84c, #a08030)",
-                    color: "#0c0b08",
-                    fontFamily: "Georgia, serif",
+                    background: "#000",
+                    color: "#F3EFE7",
+                    fontFamily: "var(--font-noto-serif-jp), 'Noto Serif JP', serif",
                   }}
                 >
                   自伝を生成する
@@ -352,9 +406,9 @@ export default function Home() {
                   onClick={() => setCurrentQ(currentQ + 1)}
                   className="px-8 py-3 text-sm tracking-wider"
                   style={{
-                    background: "linear-gradient(135deg, #c9a84c, #a08030)",
-                    color: "#0c0b08",
-                    fontFamily: "Georgia, serif",
+                    background: "#000",
+                    color: "#F3EFE7",
+                    fontFamily: "var(--font-noto-serif-jp), 'Noto Serif JP', serif",
                   }}
                 >
                   次の問いへ
@@ -367,7 +421,7 @@ export default function Home() {
               <button
                 onClick={() => setCurrentQ(currentQ - 1)}
                 className="mt-4 text-xs"
-                style={{ color: "#5a5040" }}
+                style={{ color: "#8a8578" }}
               >
                 ← 前の問いに戻る
               </button>
@@ -382,23 +436,40 @@ export default function Home() {
   if (phase === "generating") {
     return (
       <div
-        className="min-h-screen flex items-center justify-center"
-        style={{ background: "#0c0b08" }}
+        className="min-h-screen flex items-center justify-center relative"
+        style={{ background: "#F3EFE7" }}
       >
-        <div className="text-center">
+        <ConcentricCircles />
+
+        {/* オレンジ縦帯 */}
+        <div
+          className="fixed right-0 top-0 h-full w-14 md:w-20 z-10"
+          style={{ background: "#FF9966" }}
+        />
+
+        <div className="text-center relative z-1">
           <div
-            className="text-5xl mb-8 animate-spin"
-            style={{ color: "#c9a84c", animationDuration: "3s" }}
+            className="text-5xl mb-8"
+            style={{ color: "#FF9966", animation: "spin-slow 3s linear infinite" }}
           >
             ✦
           </div>
           <p
             className="text-xl mb-3"
-            style={{ color: "#c4a87e", fontFamily: "Georgia, serif" }}
+            style={{
+              color: "#000",
+              fontFamily: "var(--font-noto-serif-jp), 'Noto Serif JP', serif",
+            }}
           >
             あなたの物語を紡いでいます...
           </p>
-          <p className="text-sm" style={{ color: "#5a5040", fontFamily: "Georgia, serif" }}>
+          <p
+            className="text-sm"
+            style={{
+              color: "#8a8578",
+              fontFamily: "var(--font-manrope), 'Manrope', sans-serif",
+            }}
+          >
             偉大な物語には、相応の時間が必要です。
           </p>
         </div>
@@ -419,10 +490,15 @@ export default function Home() {
         elements.push(
           <h2
             key={i}
-            className="text-xl md:text-2xl text-center mt-12 mb-6 tracking-wider"
-            style={{ color: "#c9a84c", fontFamily: "Georgia, serif" }}
+            className="text-xl md:text-2xl text-center mt-12 mb-6 tracking-wider font-bold"
+            style={{
+              color: "#000",
+              fontFamily: "var(--font-noto-serif-jp), 'Noto Serif JP', serif",
+            }}
           >
-            {trimmed.replace("## ", "")}
+            <span style={{ color: "#FF9966" }}>—</span>{" "}
+            {trimmed.replace("## ", "")}{" "}
+            <span style={{ color: "#FF9966" }}>—</span>
           </h2>
         );
       } else if (trimmed === "") {
@@ -433,8 +509,8 @@ export default function Home() {
             key={i}
             className="mb-4"
             style={{
-              color: "#c4a87e",
-              fontFamily: "Georgia, serif",
+              color: "#000",
+              fontFamily: "var(--font-noto-serif-jp), 'Noto Serif JP', serif",
               lineHeight: 2.0,
               textIndent: "1em",
             }}
@@ -449,63 +525,74 @@ export default function Home() {
   };
 
   return (
-    <div className="min-h-screen" style={{ background: "#0c0b08" }}>
+    <div className="min-h-screen relative" style={{ background: "#F3EFE7" }}>
+      {/* オレンジ縦帯 */}
+      <div
+        className="fixed right-0 top-0 h-full w-14 md:w-20 z-10"
+        style={{ background: "#FF9966" }}
+      />
+
       {/* Cover */}
-      <div className="flex flex-col items-center justify-center py-20 px-4 text-center">
+      <div className="flex flex-col items-center justify-center py-20 px-4 pr-20 md:pr-28 text-center relative">
+        <ConcentricCircles />
+
         <p
-          className="text-xs tracking-[0.4em] mb-8"
-          style={{ color: "#5a5040" }}
+          className="text-xs tracking-[0.4em] mb-8 relative z-1"
+          style={{ color: "#8a8578" }}
         >
           THE AUTOBIOGRAPHY OF
         </p>
 
         {photo && (
           <div
-            className="w-40 h-52 mb-8 bg-cover bg-center border"
+            className="w-40 h-52 mb-8 bg-cover bg-center border-2 relative z-1"
             style={{
               backgroundImage: `url(${photo})`,
-              borderColor: "#3a3520",
-              filter: "sepia(50%)",
+              borderColor: "#FF9966",
+              filter: "sepia(30%)",
             }}
           />
         )}
 
         <h1
-          className="text-3xl md:text-5xl mb-4"
-          style={{ color: "#c9a84c", fontFamily: "Georgia, serif", fontStyle: "italic" }}
+          className="text-3xl md:text-5xl mb-4 font-bold relative z-1"
+          style={{
+            color: "#000",
+            fontFamily: "var(--font-noto-serif-jp), 'Noto Serif JP', serif",
+          }}
         >
           {name}
         </h1>
 
-        <p className="text-sm" style={{ color: "#5a5040" }}>
+        <p className="text-sm relative z-1" style={{ color: "#8a8578" }}>
           {birthYearDisplay}年 —
         </p>
 
         <div
-          className="w-16 h-px mt-8"
-          style={{ background: "#c9a84c" }}
+          className="w-16 h-px mt-8 relative z-1"
+          style={{ background: "#FF9966" }}
         />
       </div>
 
       {/* Body */}
-      <div className="max-w-2xl mx-auto px-6 pb-20">
+      <div className="max-w-2xl mx-auto px-6 pb-20 pr-20 md:pr-28">
         {renderAutobiography()}
       </div>
 
       {/* Actions */}
-      <div className="max-w-2xl mx-auto px-6 pb-20 text-center space-y-4">
+      <div className="max-w-2xl mx-auto px-6 pb-20 pr-20 md:pr-28 text-center space-y-4">
         <div
           className="w-16 h-px mx-auto mb-8"
-          style={{ background: "#3a3520" }}
+          style={{ background: "#d5cfc3" }}
         />
 
         <button
           onClick={() => window.print()}
           className="w-full py-3 border text-sm tracking-wider"
           style={{
-            borderColor: "#c9a84c",
-            color: "#c9a84c",
-            fontFamily: "Georgia, serif",
+            borderColor: "#000",
+            color: "#000",
+            fontFamily: "var(--font-noto-serif-jp), 'Noto Serif JP', serif",
             background: "transparent",
           }}
         >
@@ -516,9 +603,9 @@ export default function Home() {
           disabled
           className="w-full py-3 border text-sm tracking-wider cursor-not-allowed"
           style={{
-            borderColor: "#3a3520",
-            color: "#5a5040",
-            fontFamily: "Georgia, serif",
+            borderColor: "#d5cfc3",
+            color: "#8a8578",
+            fontFamily: "var(--font-noto-serif-jp), 'Noto Serif JP', serif",
             background: "transparent",
           }}
         >
@@ -528,7 +615,10 @@ export default function Home() {
         <button
           onClick={resetAll}
           className="text-sm mt-4 underline"
-          style={{ color: "#5a5040", fontFamily: "Georgia, serif" }}
+          style={{
+            color: "#8a8578",
+            fontFamily: "var(--font-manrope), 'Manrope', sans-serif",
+          }}
         >
           最初からやり直す
         </button>
