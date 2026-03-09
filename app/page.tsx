@@ -107,7 +107,12 @@ export default function Home() {
     });
 
     const data = await res.json();
-    setAutobiography(data.autobiography);
+    if (data.error) {
+      alert("生成中にエラーが発生しました。もう一度お試しください。");
+      setPhase("questions");
+      return;
+    }
+    setAutobiography(data.autobiography || "");
     setPhase("result");
   };
 

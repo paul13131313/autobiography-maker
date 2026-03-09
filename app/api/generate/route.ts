@@ -44,7 +44,7 @@ ${qaText}
   try {
     const message = await client.messages.create({
       model: "claude-sonnet-4-5-20250929",
-      max_tokens: 2500,
+      max_tokens: 8000,
       messages: [
         {
           role: "user",
