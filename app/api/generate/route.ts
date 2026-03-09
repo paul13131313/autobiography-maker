@@ -41,20 +41,29 @@ ${qaText}
 
 上記の情報をもとに、誕生から現在、そして未来への展望までを描く壮大な自伝を4〜6章構成で執筆してください。`;
 
-  const message = await client.messages.create({
-    model: "claude-opus-4-5-20250219",
-    max_tokens: 2500,
-    messages: [
-      {
-        role: "user",
-        content: userPrompt,
-      },
-    ],
-    system: systemPrompt,
-  });
+  try {
+    const message = await client.messages.create({
+      model: "claude-sonnet-4-5-20250929",
+      max_tokens: 2500,
+      messages: [
+        {
+          role: "user",
+          content: userPrompt,
+        },
+      ],
+      system: systemPrompt,
+    });
 
-  const autobiography =
-    message.content[0].type === "text" ? message.content[0].text : "";
+    const autobiography =
+      message.content[0].type === "text" ? message.content[0].text : "";
 
-  return NextResponse.json({ autobiography });
+    return NextResponse.json({ autobiography });
+  } catch (error: unknown) {
+    const message = error instanceof Error ? error.message : String(error);
+    console.error("API Error:", message);
+    return NextResponse.json(
+      { error: message },
+      { status: 500 }
+    );
+  }
 }
