@@ -43,7 +43,8 @@ ${qaText}
 
   try {
     const message = await client.messages.create({
-      model: "claude-sonnet-4-5-20250929",
+      model: "claude-sonnet-5-5",
+      ...({ thinking: { type: "between_tools" } } as object),
       max_tokens: 8000,
       messages: [
         {
